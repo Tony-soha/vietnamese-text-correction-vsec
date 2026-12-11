@@ -68,68 +68,24 @@ Từ dữ liệu gốc `VSEC.jsonl` lấy từ VSEC (https://github.com/VSEC2021
 - **Thư viện chính:** `torch`, `transformers`, `pandas`, `scikit-learn`, `tqdm`, `streamlit`.
 
 ---
-## Công thức tính các chỉ số và đại lượng huấn luyện
+
+## 5. Cách tính các chỉ số và đại lượng huấn luyện
 
 ### Chỉ số đánh giá sửa lỗi & phát hiện lỗi (trên tập Test)
 
-- **Sentence Exact Match (EM):** Tỷ lệ số câu dự đoán khớp hoàn toàn với câu đích (`target_text`) trên tổng số câu $N$:
-
-  $$\text{Exact Match} = \frac{\text{Số câu } (\hat{y}_i = y_i)}{N} \times 100$$
-
-  *(Trong code: `exact_matches / len(targets)` = `557 / 935` = `59.57%`.)*
-
-- **Character Error Rate (CER):** Tỷ lệ tổng số thao tác sai khác ký tự (`replace`, `delete`, `insert` theo `difflib.SequenceMatcher` giữa câu dự đoán $\hat{y}$ và câu đích $y$) trên tổng độ dài ký tự của toàn bộ câu đích:
-
-  $$\text{CER} = \frac{\sum_{i=1}^{N} \text{CharDiffOps}(\hat{y}_i, y_i)}{\sum_{i=1}^{N} \max(|y_i|, 1)} \times 100$$
-
-  *(Trong code: `char_diff_ops / total_chars` = `0.97%`, giá trị càng thấp càng tốt.)*
-
-- **Detection Precision (mức câu):** Xét nhãn lỗi ở mức câu là $\text{gold\_err}_i = (x_i \neq y_i)$ và $\text{pred\_err}_i = (x_i \neq \hat{y}_i)$, với $TP$ (True Positive: có lỗi thật và dự đoán có lỗi), $FP$ (False Positive: không có lỗi thật nhưng dự đoán có lỗi), $FN$ (False Negative: có lỗi thật nhưng dự đoán không lỗi):
-
-  $$\text{Precision} = \frac{TP}{TP + FP} \times 100$$
-
-- **Detection Recall (mức câu):**
-
-  $$\text{Recall} = \frac{TP}{TP + FN} \times 100$$
-
-- **Detection F1-score (mức câu):**
-
-  $$\text{F1} = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} \times 100$$
-
----
+- **Sentence Exact Match:** Tính bằng tỷ lệ phần trăm giữa số câu mô hình sửa khớp hoàn toàn từng ký tự với câu đích (`target_text`) chia cho tổng số câu trong tập kiểm thử.
+- **Character Error Rate (CER):** Tính bằng tỷ lệ phần trăm giữa tổng số thao tác chỉnh sửa ký tự (thay thế, xóa, thêm khi đối chiếu chuỗi giữa câu mô hình dự đoán và câu đích) chia cho tổng số ký tự của toàn bộ câu đích.
+- **Detection Precision:** So sánh trạng thái câu có thay đổi so với đầu vào gốc giữa dự đoán và nhãn chuẩn ở mức câu. Precision cho biết trong số các câu mà mô hình thực hiện sửa đổi (khác câu gốc), có bao nhiêu phần trăm thực sự là những câu có lỗi cần sửa.
+- **Detection Recall:** Cho biết trong tổng số câu thực sự có lỗi ở đầu vào gốc, mô hình phát hiện và sinh ra thay đổi sửa lỗi được bao nhiêu phần trăm.
+- **Detection F1-score:** Là mức cân bằng hài hòa giữa Detection Precision và Detection Recall, phản ánh tổng thể khả năng phát hiện đúng câu có lỗi của hệ thống.
 
 ### Các đại lượng trong quá trình huấn luyện
 
-- **Train Loss & Val Loss:** Là giá trị trung bình của hàm mất mát **Cross-Entropy Loss** trên từng token đích (với các vị trí đệm `pad_token_id` được gán nhãn `-100` để bỏ qua khi tính loss):
+- **Train Loss:** Là giá trị trung bình của độ lỗi dự đoán token đích (Cross-Entropy, bỏ qua các vị trí đệm) tính trên toàn bộ các bước huấn luyện của một epoch trên tập train, có tích lũy gradient qua 2 bước trước khi cập nhật trọng số.
+- **Val Loss:** Là giá trị trung bình của độ lỗi dự đoán token đích tính trên tập validation ở chế độ đánh giá (không cập nhật trọng số). Chỉ số này dùng để chọn ra mô hình lưu lại tốt nhất và quyết định dừng sớm nếu không giảm sau 3 epoch liên tiếp.
+- **Learning Rate (LR):** Là tốc độ cập nhật trọng số của bộ tối ưu AdamW, khởi đầu ở mức tối đa 3e-5, tăng dần ở giai đoạn khởi động (warmup) đầu quá trình huấn luyện và sau đó giảm dần đều về gần 0 theo các epoch tiếp theo.
 
-  $$\mathcal{L}_{\text{CE}} = -\frac{1}{|T|} \sum_{t \in T} \log P_\theta(y_t \mid y_{<t}, x)$$
-
-  - **Train Loss:** Trung bình loss qua các step/batch trên tập huấn luyện (`train_loss / len(train_loader)`), có tích lũy gradient qua `GRAD_ACCUM = 2` bước.
-  - **Val Loss:** Trung bình loss trên tập validation (`val_loss / len(val_loader)`) ở chế độ `model.eval()` không cập nhật trọng số; dùng để chọn checkpoint tốt nhất và kích hoạt **Early Stopping** (`PATIENCE = 3`).
-
-- **Learning Rate (LR):** Tốc độ học được điều chỉnh theo lịch trình **Linear Warmup + Linear Decay** (`get_linear_schedule_with_warmup`) bắt đầu từ `LR = 3e-5`:
-
-  - Trong giai đoạn warmup ($t < \text{warmup\_steps}$), LR tăng tuyến tính từ $0$ lên $\eta_{\max} = 3 \times 10^{-5}$:
-
-    $$\eta_t = \eta_{\max} \cdot \frac{t}{\text{warmup\_steps}}$$
-
-  - Sau giai đoạn warmup ($\text{warmup\_steps} \le t \le \text{total\_steps}$), LR giảm tuyến tính về $0$:
-
-    $$\eta_t = \eta_{\max} \cdot \max\left(0, \frac{\text{total\_steps} - t}{\text{total\_steps} - \text{warmup\_steps}}\right)$$
 ---
-
-## 5. Các đại lượng trong quá trình huấn luyện
-
-- **Train Loss & Val Loss:** Là giá trị trung bình của hàm mất mát **Cross-Entropy Loss** trên từng token đích (với các vị trí đệm `pad_token_id` được gán nhãn `-100` để bỏ qua khi tính loss):
-  $$\mathcal{L}_{\text{CE}} = -\frac{1}{|T|} \sum_{t \in T} \log P_\theta(y_t \mid y_{<t}, x)$$
-  - **Train Loss:** Trung bình loss qua các step/batch trên tập huấn luyện (`train_loss / len(train_loader)`), có tích lũy gradient qua `GRAD_ACCUM = 2` bước.
-  - **Val Loss:** Trung bình loss trên tập validation (`val_loss / len(val_loader)`) ở chế độ `model.eval()` không cập nhật trọng số; dùng để chọn checkpoint tốt nhất và kích hoạt **Early Stopping** (`PATIENCE = 3`).
-
-- **Learning Rate (LR):** Tốc độ học được điều chỉnh theo lịch trình **Linear Warmup + Linear Decay** (`get_linear_schedule_with_warmup`) bắt đầu từ `LR = 3e-5`:
-  - Trong giai đoạn warmup (`step < warmup_steps`), LR tăng tuyến tính từ `0` lên $\eta_{\max} = 3 \times 10^{-5}$:
-    $$\eta_t = \eta_{\max} \cdot \frac{t}{\text{warmup\_steps}}$$
-  - Sau giai đoạn warmup (`warmup_steps <= t <= total_steps`), LR giảm tuyến tính về `0`:
-    $$\eta_t = \eta_{\max} \cdot \max\left(0, \frac{\text{total\_steps} - t}{\text{total\_steps} - \text{warmup\_steps}}\right)$$
 
 ## 6. Quá trình huấn luyện đạt đến mức nào
 
@@ -166,10 +122,9 @@ Quá trình huấn luyện cấu hình tối đa **7 epochs**:
 ## 8. Hướng dẫn chạy
 
 ```bash
-
 # 1. Cài đặt thư viện và kiểm tra GPU
 python -m pip install transformers pandas scikit-learn tqdm sentencepiece
-python -m pip install torch --index-url https://download.pytorch.org/whl/cu132
+python -m pip install torch --index-url [https://download.pytorch.org/whl/cu132](https://download.pytorch.org/whl/cu132)
 python check_gpu.py
 
 # 2. Chuyển đổi dữ liệu VSEC sang CSV (nếu chưa có)
