@@ -6,7 +6,7 @@ Dự án xây dựng hệ thống tự động phát hiện và sửa lỗi chí
 
 ## 1. Tính cấp thiết của đề tài
 
-Tiếng Việt có hệ thống thanh điệu, dấu phụ và âm tiết phong phú, khiến lỗi gõ phím, sai dấu, nhầm âm tiết hoặc thiếu/thừa ký tự xảy ra phổ biến trong soạn thảo văn bản, bình luận mạng xã hội, nhập liệu hành chính và dữ liệu đầu vào cho các bài toán NLP downstream. Việc rà soát thủ công tốn nhiều thời gian và dễ bỏ sót, trong khi các quy tắc thay thế ký tự đơn thuần khó xử lý tốt ngữ cảnh câu. Do đó, xây dựng mô hình học sâu Seq2Seq chuyên biệt cho tiếng Việt giúp tự động hóa việc phát hiện và chuẩn hóa văn bản với độ chính xác cao và chi phí triển khai gọn nhẹ.
+Việc rà soát thủ công tốn nhiều thời gian và dễ bỏ sót, trong khi các quy tắc thay thế ký tự đơn thuần khó xử lý tốt ngữ cảnh câu. Do đó, xây dựng mô hình học sâu Seq2Seq chuyên biệt cho tiếng Việt giúp tự động hóa việc phát hiện và chuẩn hóa văn bản với độ chính xác cao và chi phí triển khai gọn nhẹ.
 
 ---
 
