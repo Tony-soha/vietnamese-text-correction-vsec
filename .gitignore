@@ -1,0 +1,20 @@
+# Môi trường ảo & cache Python
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# File mô hình đã train & dữ liệu lớn (nếu không muốn đẩy file nặng lên GitHub)
+bartpho_vsec_best_model/
+*.jsonl
+*.csv
+*.pt
+*.pth
+*.safetensors
+*.bin
+
+# File hệ thống / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
