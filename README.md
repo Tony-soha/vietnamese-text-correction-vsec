@@ -23,7 +23,7 @@ Việc rà soát thủ công tốn nhiều thời gian và dễ bỏ sót, trong
 
 ### 3.1. Dữ liệu và số lượng đặc trưng (Features) trong pipeline
 
-Từ dữ liệu gốc `VSEC.jsonl`, script chuyển đổi xuất ra hai bảng dữ liệu mức câu và mức âm tiết:
+Từ dữ liệu gốc `VSEC.jsonl` lấy từ VSEC (https://github.com/VSEC2021/VSEC), script chuyển đổi xuất ra hai bảng dữ liệu mức câu và mức âm tiết:
 
 - **Dữ liệu mức câu (`vsec_sentences.csv`) — 6 cột/đặc trưng:**
   `sentence_id`: Chỉ số câu.
@@ -43,7 +43,7 @@ Từ dữ liệu gốc `VSEC.jsonl`, script chuyển đổi xuất ra hai bảng
 
 - **Đặc trưng đầu vào cho mô hình Seq2Seq (`VSECSeq2SeqDataset`):** `input_ids`, `attention_mask` (độ dài tối đa `MAX_LEN = 128`, đệm/cắt về `max_length`) và `labels` (với `pad_token_id` được gán `-100` để bỏ qua khi tính loss).
 
-*(Lưu ý: Log huấn luyện không in tổng số câu toàn bộ dataset trước khi chia; tập Test được đánh giá gồm **935 câu**.)*
+*(Lưu ý: tập dữ liệu gốc bao gồm **9342 câu**.)*
 
 ### 3.2. Phương pháp từng phần (Các module trong dự án)
 
