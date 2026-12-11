@@ -28,7 +28,7 @@ Từ dữ liệu gốc `VSEC.jsonl` lấy từ VSEC (https://github.com/VSEC2021
 - **Dữ liệu mức câu (`vsec_sentences.csv`) — 6 cột/đặc trưng:**
   `sentence_id`: Chỉ số câu.
   `input_text`: Câu đầu vào ghép từ `current_syllable`.
-  `target_text`: Câu đích sau khi áp dụng phương án sửa đầu tiên (`alternative_syllables[0]`) nếu âm tiết bị đánh dấu sai.
+  `target_text`: Câu đích sau khi áp dụng phương án sửa đầu tiên nếu âm tiết bị đánh dấu sai.
   `raw_text`: Văn bản gốc từ trường `text` của bản ghi JSONL.
   `error_count`: Tổng số âm tiết sai trong câu.
   `has_error`: Nhãn nhị phân (`1` nếu có ít nhất 1 lỗi, `0` nếu không có lỗi) — dùng để chia tầng (`stratify`) khi tách tập Train / Val / Test.
