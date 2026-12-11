@@ -73,22 +73,49 @@ Từ dữ liệu gốc `VSEC.jsonl` lấy từ VSEC (https://github.com/VSEC2021
 ### Chỉ số đánh giá sửa lỗi & phát hiện lỗi (trên tập Test)
 
 - **Sentence Exact Match (EM):** Tỷ lệ số câu dự đoán khớp hoàn toàn với câu đích (`target_text`) trên tổng số câu $N$:
-  $$\text{Exact Match} = \frac{\text{Số câu } (\hat{y}_i = y_i)}{N} \times 100\%$$
+
+  $$\text{Exact Match} = \frac{\text{Số câu } (\hat{y}_i = y_i)}{N} \times 100$$
+
   *(Trong code: `exact_matches / len(targets)` = `557 / 935` = `59.57%`.)*
 
-- **Character Error Rate (CER):** Tỷ lệ tổng số thao tác sai khác ký tự (`replace`, `delete`, `insert` theo `difflib.SequenceMatcher` giữa câu dự đoán $\hat{y}_i$ và câu đích $y_i$) trên tổng độ dài ký tự của toàn bộ câu đích:
-  $$\text{CER} = \frac{\sum_{i=1}^{N} \text{CharDiffOps}(\hat{y}_i, y_i)}{\sum_{i=1}^{N} \max(|y_i|, 1)} \times 100\%$$
+- **Character Error Rate (CER):** Tỷ lệ tổng số thao tác sai khác ký tự (`replace`, `delete`, `insert` theo `difflib.SequenceMatcher` giữa câu dự đoán $\hat{y}$ và câu đích $y$) trên tổng độ dài ký tự của toàn bộ câu đích:
+
+  $$\text{CER} = \frac{\sum_{i=1}^{N} \text{CharDiffOps}(\hat{y}_i, y_i)}{\sum_{i=1}^{N} \max(|y_i|, 1)} \times 100$$
+
   *(Trong code: `char_diff_ops / total_chars` = `0.97%`, giá trị càng thấp càng tốt.)*
 
 - **Detection Precision (mức câu):** Xét nhãn lỗi ở mức câu là $\text{gold\_err}_i = (x_i \neq y_i)$ và $\text{pred\_err}_i = (x_i \neq \hat{y}_i)$, với $TP$ (True Positive: có lỗi thật và dự đoán có lỗi), $FP$ (False Positive: không có lỗi thật nhưng dự đoán có lỗi), $FN$ (False Negative: có lỗi thật nhưng dự đoán không lỗi):
-  $$\text{Precision} = \frac{TP}{TP + FP} \times 100\%$$
+
+  $$\text{Precision} = \frac{TP}{TP + FP} \times 100$$
 
 - **Detection Recall (mức câu):**
-  $$\text{Recall} = \frac{TP}{TP + FN} \times 100\%$$
+
+  $$\text{Recall} = \frac{TP}{TP + FN} \times 100$$
 
 - **Detection F1-score (mức câu):**
-  $$\text{F1} = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} \times 100\%$$
 
+  $$\text{F1} = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} \times 100$$
+
+---
+
+### Các đại lượng trong quá trình huấn luyện
+
+- **Train Loss & Val Loss:** Là giá trị trung bình của hàm mất mát **Cross-Entropy Loss** trên từng token đích (với các vị trí đệm `pad_token_id` được gán nhãn `-100` để bỏ qua khi tính loss):
+
+  $$\mathcal{L}_{\text{CE}} = -\frac{1}{|T|} \sum_{t \in T} \log P_\theta(y_t \mid y_{<t}, x)$$
+
+  - **Train Loss:** Trung bình loss qua các step/batch trên tập huấn luyện (`train_loss / len(train_loader)`), có tích lũy gradient qua `GRAD_ACCUM = 2` bước.
+  - **Val Loss:** Trung bình loss trên tập validation (`val_loss / len(val_loader)`) ở chế độ `model.eval()` không cập nhật trọng số; dùng để chọn checkpoint tốt nhất và kích hoạt **Early Stopping** (`PATIENCE = 3`).
+
+- **Learning Rate (LR):** Tốc độ học được điều chỉnh theo lịch trình **Linear Warmup + Linear Decay** (`get_linear_schedule_with_warmup`) bắt đầu từ `LR = 3e-5`:
+
+  - Trong giai đoạn warmup ($t < \text{warmup\_steps}$), LR tăng tuyến tính từ $0$ lên $\eta_{\max} = 3 \times 10^{-5}$:
+
+    $$\eta_t = \eta_{\max} \cdot \frac{t}{\text{warmup\_steps}}$$
+
+  - Sau giai đoạn warmup ($\text{warmup\_steps} \le t \le \text{total\_steps}$), LR giảm tuyến tính về $0$:
+
+    $$\eta_t = \eta_{\max} \cdot \max\left(0, \frac{\text{total\_steps} - t}{\text{total\_steps} - \text{warmup\_steps}}\right)$$
 ---
 
 ## 5. Các đại lượng trong quá trình huấn luyện
