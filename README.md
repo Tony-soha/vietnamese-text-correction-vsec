@@ -92,7 +92,7 @@ Quá trình huấn luyện cấu hình tối đa **7 epochs**:
 
 ### Kết quả sửa lỗi & mức ký tự
 - **Sentence Exact Match:** **59.57%** (`557 / 935` câu khớp hoàn toàn 100% với `target_text`).
-- **Character Error Rate (CER):** **0.97%** (tỷ lệ sai khác ký tự trên tổng số ký tự câu đích, càng thấp càng tốt).
+- **Character Error Rate (CER):** **0.97%** (tỷ lệ sai khác ký tự trên tổng số ký tự câu đích).
 
 ### Kết quả phát hiện lỗi
 - **Detection Precision:** **100.00%**.
@@ -101,7 +101,7 @@ Quá trình huấn luyện cấu hình tối đa **7 epochs**:
 
 ---
 
-## 7. Hướng dẫn chạy nhanh
+## 7. Hướng dẫn chạy
 
 ```bash
 
