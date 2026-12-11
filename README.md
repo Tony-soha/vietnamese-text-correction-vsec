@@ -104,7 +104,10 @@ Quá trình huấn luyện cấu hình tối đa **7 epochs**:
 ## 7. Hướng dẫn chạy nhanh
 
 ```bash
-# 1. Kiểm tra GPU
+
+# 1. Cài đặt thư viện và kiểm tra GPU
+python -m pip install transformers pandas scikit-learn tqdm sentencepiece
+python -m pip install torch --index-url https://download.pytorch.org/whl/cu132
 python check_gpu.py
 
 # 2. Chuyển đổi dữ liệu VSEC sang CSV (nếu chưa có)
