@@ -94,7 +94,7 @@ Quá trình huấn luyện cấu hình tối đa **7 epochs**:
 - **Sentence Exact Match:** **59.57%** (`557 / 935` câu khớp hoàn toàn 100% với `target_text`).
 - **Character Error Rate (CER):** **0.97%** (tỷ lệ sai khác ký tự trên tổng số ký tự câu đích, càng thấp càng tốt).
 
-### Kết quả phát hiện lỗi (Error Detection — mức câu: `input != pred` so với `input != target`)
+### Kết quả phát hiện lỗi
 - **Detection Precision:** **100.00%**.
 - **Detection Recall:** **87.81%**.
 - **Detection F1-score:** **93.51%**.
